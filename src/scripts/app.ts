@@ -26,7 +26,7 @@ mountMemoryAtlas({
   createMemoryChatWorker: () =>
     new Worker(new URL("../workers/memory-chat.worker.ts", import.meta.url), { type: "module" }),
   analysisLease: new AnalysisLease(navigator.locks),
-  measurementTrace: new LocalMeasurementTrace(),
+  measurementTrace: new LocalMeasurementTrace(navigator.webdriver, location.search),
   forgetSnapshot,
   loadSnapshot,
   saveSnapshot,

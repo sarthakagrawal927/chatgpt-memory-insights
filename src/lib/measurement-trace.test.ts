@@ -2,6 +2,45 @@ import { describe, expect, it } from "vitest";
 import { LocalMeasurementTrace } from "./measurement-trace";
 
 describe("local completion measurement trace", () => {
+  it.each([
+    [true, "?fleet_qa=1", "automation"],
+    [false, "?fleet_qa=0&fleet_qa=1", "qa"],
+    [false, "?fleet_internal=1", "internal"],
+    [false, "?fleet_qa=0", "unmarked"],
+  ] as const)(
+    "classifies tab scope without retaining search text: %s %s",
+    (driver, search, scope) => {
+      const trace = new LocalMeasurementTrace(driver, `${search}&private=example`);
+      trace.startAttempt(0);
+      trace.importCompleted(1);
+      trace.firstEvidenceBackedInsight(2, 1);
+      trace.firstEvidenceBackedInsight(3, 1);
+      expect(trace.export().actorScope).toBe(scope);
+      expect(trace.export().events.map((entry) => entry.milestone)).toEqual([
+        "import_started",
+        "import_completed",
+        "first_evidence_backed_insight",
+      ]);
+      expect(JSON.stringify(trace)).not.toContain("example");
+    }
+  );
+
+  it("rejects premature, invalid and late completions after a failure", () => {
+    const trace = new LocalMeasurementTrace();
+    trace.startAttempt(0);
+    trace.firstEvidenceBackedInsight(1, 1);
+    trace.importCompleted(2);
+    trace.firstEvidenceBackedInsight(3, Number.NaN);
+    trace.firstEvidenceBackedInsight(4, 0);
+    trace.failed(5, "model");
+    trace.firstEvidenceBackedInsight(6, 2);
+    expect(trace.export().events.map((entry) => entry.milestone)).toEqual([
+      "import_started",
+      "import_completed",
+      "failure",
+    ]);
+  });
+
   it("keeps import, source-backed insight, failure, recovery, and a concrete bottleneck", () => {
     const trace = new LocalMeasurementTrace();
     trace.startAttempt(0);

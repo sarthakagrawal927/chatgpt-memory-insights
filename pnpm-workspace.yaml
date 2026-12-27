@@ -27,14 +27,24 @@ overrides:
   'astro@7.3.3>devalue': 5.9.3
   'astro@7.3.3>http-cache-semantics': 4.3.0
   'astro@7.3.3>smol-toml': 1.9.0
-  'astro@7.3.3>vite': 8.1.6
+  'astro@7.4.7>vite': 8.3.7
   '@vercel/cli-config>zod': 4.6.7
 
   # Security repairs for the standalone build and test graph.
   fast-uri: 3.1.9
   'miniflare@5.20260820.0-alpha>undici': 7.30.1
   source-map-js: 1.2.2
-  fast-xml-parser: 5.12.0
+  fast-xml-parser: 5.12.1
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
+  'ws@>=8.0.0 <8.23.0': 8.23.0
+  'terser@>=5.0.0 <5.51.3': 5.51.3
+  'semver@>=7.0.0 <7.8.6': 7.8.6
+  'parse5@>=8.0.0 <8.1.1': 8.1.1
+  # SVGO 4.1 still requests the unpatched selector stack. Upgrade it together.
+  'svgo@4.1.0>css-select': 7.0.0
+  'svgo@4.1.0>css-what': 8.1.0
+  'css-select@7.0.0>css-what': 8.1.0
+  'css-select@7.0.0>domutils': 4.1.2
   # The suite uses Node and Playwright; the inherited DOM peer is unused.
   'vitest@4.1.12>happy-dom': '-'
 

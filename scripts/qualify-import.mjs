@@ -110,6 +110,7 @@ async function downloadLocalTrace(page) {
     trace,
     qualification: {
       schemaVersion: trace.schemaVersion,
+      actorScope: trace.actorScope,
       privacy: /tab-local/.test(trace.privacy),
       missingMilestones: requiredMilestones.filter((milestone) => !milestones.includes(milestone)),
       recoveryAfterFailure: recoveryIndex > failureIndex,
@@ -440,6 +441,7 @@ test("synthetic ZIP completes pinned compact browser WASM inference", {
     assert.ok(exported.hasPath, "the local diagnostic trace must be downloadable");
     assert.deepEqual(recoveryQualification, {
       schemaVersion: 1,
+      actorScope: "automation",
       privacy: true,
       missingMilestones: [],
       recoveryAfterFailure: true,
