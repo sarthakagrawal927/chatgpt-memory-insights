@@ -238,7 +238,8 @@ for (const width of [360, 390, 768, 1440]) {
       await expect(page.locator("#save-memory")).toBeHidden();
       await expect(page.locator("#memory-search")).toBeHidden();
       await expect(page.locator("#enable-memory-chat")).toBeHidden();
-      await expect(page.locator("body")).not.toContainText("PRIVATE_SYNTHETIC_TITLE");
+      await expect(page.locator("#local-trace-section")).toHaveAttribute("hidden", "");
+    await expect(page.locator("body")).not.toContainText("PRIVATE_SYNTHETIC_TITLE");
       assert.equal(app.state.requests, 1);
       await page.locator("#atlas-period").selectOption("all");
       await expect(page.locator("#demo-notice")).toBeVisible();
@@ -288,6 +289,7 @@ test("unexpected demo fields fail closed", async () => {
     await page.locator("#load-demo").click();
     await expect(page.locator("#error-view")).toBeVisible();
     await expect(page.locator("#report-view")).toBeHidden();
+    await expect(page.locator("#local-trace-section")).toHaveAttribute("hidden", "");
     await expect(page.locator("body")).not.toContainText("PRIVATE_SYNTHETIC_TITLE");
   });
 });

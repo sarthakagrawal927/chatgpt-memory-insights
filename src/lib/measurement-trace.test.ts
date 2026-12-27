@@ -10,7 +10,7 @@ describe("local completion measurement trace", () => {
   ] as const)(
     "classifies tab scope without retaining search text: %s %s",
     (driver, search, scope) => {
-      const trace = new LocalMeasurementTrace(driver, search + "&private=example");
+      const trace = new LocalMeasurementTrace(driver, `${search}&private=example`);
       trace.startAttempt(0);
       trace.importCompleted(1);
       trace.firstEvidenceBackedInsight(2, 1);
