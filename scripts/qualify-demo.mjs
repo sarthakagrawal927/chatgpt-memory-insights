@@ -179,6 +179,7 @@ for (const width of [360, 390, 768, 1440]) {
       await expect(page.locator("#demo-progress-bar")).toHaveAttribute("value", /\d/);
       await expect(page.locator("#report-view")).toBeVisible();
       await expect(page.locator("#demo-notice")).toContainText("aggregate");
+      await expect(page.locator("#local-trace-section")).toHaveAttribute("hidden", "");
       const designSystem = await page.locator("#reset-report").evaluate((button) => ({
         radius: parseFloat(getComputedStyle(button).borderRadius),
         font: getComputedStyle(document.body).fontFamily,

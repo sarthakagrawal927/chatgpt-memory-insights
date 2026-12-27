@@ -30,6 +30,7 @@ export type MeasurementEvent = {
 
 export type MeasurementTraceExport = {
   schemaVersion: 1;
+  actorScope: "automation" | "qa" | "internal" | "unmarked";
   privacy: "tab-local; no archive content, derived text, facts, queries, file names, or identifiers";
   durationScope: "maximum per phase across this tab's attempts; independent of the latest 16 events";
   events: MeasurementEvent[];
@@ -104,6 +105,17 @@ export class LocalMeasurementTrace {
   private importedThisAttempt = false;
   private insightThisAttempt = false;
 
+  private readonly actorScope: MeasurementTraceExport["actorScope"];
+
+  // Keep only a fixed tab classification. Unmarked is not proof of a real user.
+  constructor(webdriver = false, search = "") {
+    const flags = new URLSearchParams(search);
+    if (webdriver) this.actorScope = "automation";
+    else if (flags.getAll("fleet_qa").includes("1")) this.actorScope = "qa";
+    else if (flags.getAll("fleet_internal").includes("1")) this.actorScope = "internal";
+    else this.actorScope = "unmarked";
+  }
+
   startAttempt(now: number): void {
     this.attempt += 1;
     this.attemptStartedAt = now;
@@ -133,7 +145,14 @@ export class LocalMeasurementTrace {
   }
 
   firstEvidenceBackedInsight(now: number, sourceBackedItems: number): void {
-    if (this.attemptStartedAt === null || this.insightThisAttempt || sourceBackedItems < 1) return;
+    if (
+      this.attemptStartedAt === null ||
+      !this.importedThisAttempt ||
+      this.insightThisAttempt ||
+      !Number.isFinite(sourceBackedItems) ||
+      sourceBackedItems < 1
+    )
+      return;
     this.insightThisAttempt = true;
     const elapsedMs = boundedDuration(now - this.attemptStartedAt);
     this.push({
@@ -166,6 +185,7 @@ export class LocalMeasurementTrace {
       stage: this.lastFailureStage,
       errorClass: failureClassForStage(stage),
     });
+    this.attemptStartedAt = null;
   }
 
   hasEvents(): boolean {
@@ -185,6 +205,7 @@ export class LocalMeasurementTrace {
 
     return {
       schemaVersion: 1,
+      actorScope: this.actorScope,
       privacy:
         "tab-local; no archive content, derived text, facts, queries, file names, or identifiers",
       durationScope:
